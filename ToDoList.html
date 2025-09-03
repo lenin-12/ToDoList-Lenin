@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do App</title>
+  <style>
+    body {
+      height: 50vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background-color: rgba(0,0,0,0.8);
+      backdrop-filter:blur(10px);
+    }
+    .left-line {
+  position: fixed;
+  top: 0;
+  left: 400px;
+  width: 2px;
+  height: 100vh; /* full vertical height */
+  background-color: white;
+}
+    .container {
+      text-align: center;
+    }
+    
+
+
+#taskList {
+  margin-top: 100px;  
+}
+    
+#completedList {
+  margin-top: 100px;  
+}
+
+
+    .input-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    #taskInput {
+      padding: 10px;
+      width: 200px;
+      font-size: 16px;
+      border: 1px solid #cccccc90;
+      border-radius: 5px 0 0 5px;
+      outline: none;
+    }
+
+    #addBtn {
+      padding: 10px 15px;
+      font-size: 16px;
+      background-color: black;
+      color: white;
+      border: none;
+      border-radius: 0 5px 5px 0;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    
+    #addBtn:hover{
+      transform:scale(1.05);
+    }
+    #addBtn:active{
+      transform: scale(0.95);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+    #pendingheading {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 80px;
+      margin-bottom:20px;
+      color:red;
+       /* default ga kanapadakudadhu */
+    }
+
+    #completedheading {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 80px;
+      margin-bottom:20px;
+      color:green;
+       /* default ga kanapadakudadhu */
+    }
+
+    
+
+    li {
+    margin: 10px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.25); 
+    border-radius: 10px;
+    width:500px;
+    display: flex;
+    justify-content: space-between;
+    /* align-items: center; */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    color:white;
+   
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+
+    background: linear-gradient(
+        rgba(255,255,255,0.25),
+        rgba(255,255,255,0.1)
+    );
+}
+
+    .delete-btn {
+      background-color: black;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .delete-btn:hover{
+      transform:scale(1.05);
+    }
+    .delete-btn:active{
+      transform:scale(0.9);
+    }
+    .Edit-btn {
+      background-color: black;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .Edit-btn:hover{
+      transform:scale(1.05);
+    }
+    .Edit-btn{
+      transform:scale(0.9);
+    }
+
+    .circle {
+      width: 18px;
+      height: 18px;
+      border: 2px solid black;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      font-size: 12px;
+      color: solid green;
+    }
+
+    /* .completed {
+      text-decoration: line-through;
+      color: red;
+    } */
+
+    .actions button {
+      margin-left: 6px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+     
+
+    .mode-switch {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+}
+
+.mode-switch input {
+    display: none; /* hide default checkbox */
+}
+
+.mode-switch label {
+    cursor: pointer;
+    background-color: #ccc;
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.mode-switch input:checked + label {
+    background-color: #333;
+    color: #fff;
+}
+
+body {
+    background-color: white;
+    color: black;
+    transition: all 0.3s ease;
+}
+
+body.dark-mode {
+    background-color: #121212;
+    color: white;
+}
+
+/* List items, buttons etc */
+li {
+    background-color: #f0f0f0;
+    color: black;
+    padding: 5px;
+    margin: 5px 0;
+    border-radius: 5px;
+}
+
+body.dark-mode li {
+    background-color: #1e1e1e;
+    color: white;
+}
+
+  </style>
+</head>
+<body>
+ 
+    <!-- <div class="left-line"></div> -->
+   
+    <div class="mode-switch">
+      <input type="checkbox" id="darkModeToggle">
+      <label for="darkModeToggle">🌙</label>
+    </div>
+
+
+  <div class="container">
+    <h2>Enter Tasks:</h2>
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="Type your task..." />
+      <button id="addBtn" onclick="addTask()">Add Task</button>
+    </div>
+    <h2 id="pendingheading" style="display:none;">Pending-Tasks</h2>
+    <ul id="taskList" ></ul>
+    <h2 id="completedheading" style="display:none;">Completed-Tasks</h2>
+    <ul id="completedList"></ul>
+  </div>
+
+  <script>
+
+const toggle = document.getElementById("darkModeToggle");
+
+toggle.addEventListener("change", () => {
+    document.body.classList.toggle("dark-mode"); 
+
+});
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const taskText = input.value.trim();
+      if (taskText === "") return;
+  
+      const li = document.createElement("li");
+      li.textContent = taskText;
+
+      const btn = document.createElement("button");
+      btn.textContent = "Delete";
+      btn.className = "delete-btn";
+      btn.onclick = () => li.remove();
+      
+      let editbtn = document.createElement("button");
+      editbtn.textContent = "Edit";
+      editbtn.className = "Edit-btn";
+      editbtn.onclick = function (){
+        const newTask = prompt("Edit your task:", li.firstChild.textContent);
+        if (newTask !== null && newTask.trim() !== "") {
+            li.firstChild.textContent = newTask;
+        }
+        
+      }
+      const circle = document.createElement("button");
+      circle.className = "circle";
+      
+      circle.addEventListener("click", () => {
+        li.classList.toggle("completed");
+        circle.textContent = circle.textContent === "✔" ? "" : "✔";
+        if(circle.textContent ==="✔")
+        {
+          document.getElementById("completedList").appendChild(li);
+        }
+        else{
+          document.getElementById("taskList").appendChild(li);
+        }
+        updateheading();
+        
+      });
+      
+      // document.getElementById("taskList").style.display = "block";
+      li.appendChild(editbtn);
+      li.appendChild(btn);
+      li.appendChild(circle);
+      document.getElementById("taskList").appendChild(li);
+
+      input.value = "";
+      updateheading();
+    }
+    function updateheading()
+    {
+      let heading = document.getElementById("pendingheading");
+      let tasks = document.querySelectorAll("#taskList li");
+      let pending = [...tasks].filter(t=>!t.classList.contains("completed"));
+      if(pending.length>0)
+      {
+        heading.style.display="block";
+      }
+      else{
+        heading.style.display="none";
+      }
+
+      let heading2 = document.getElementById("completedheading");
+      let tasks2 = document.querySelectorAll("#completedList li");
+      let pending2 = [...tasks2].filter(t=>t.classList.contains("completed"));
+      if(pending2.length >0)
+      {
+        heading2.style.display="block";
+      }
+      else{
+        heading2.style.display="none";
+      }
+
+      
+
+    }
+    addTask();
+    updateheading();
+   
+
+
+
+  </script>
+
+</body>
+</html>
